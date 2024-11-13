@@ -71,7 +71,7 @@ function HomePageContent() {
 
 
 
-## Use Memo
+## useMemo
 ### 状態の変化と再レンダリングの流れについて
 
 以下のコードに基づいて、Reactにおける状態の変化と再レンダリングの動作について説明する。
