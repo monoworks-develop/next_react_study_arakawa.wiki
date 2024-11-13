@@ -1,3 +1,76 @@
+## useContextの使い方とThemeProviderの適切な配置について
+### 問題点
+
+以下のNGソースでは、`ThemeProvider`が`useContext`の呼び出し後に存在しているため、`useContext`を使用するタイミングで`ThemeContext`のプロバイダーが提供されていません。そのため、`themeContext`が`null`になり、適切にテーマ情報を取得できません。
+
+#### NGソース
+
+```jsx
+'use client';
+import { useContext } from 'react';
+import { ThemeContext, ThemeProvider } from './contexts/ThemeContext';
+
+export default function Home() {
+  // 1. useContextでテーマ情報を取得
+  const themeContext = useContext(ThemeContext);
+
+  // 2. コンテキストが存在しない場合はnullチェック
+  if (!themeContext) {
+    return <div>テーマのコンテキストが見つかりません。</div>;
+  }
+
+  {/* ...省略... */}
+
+  return (
+    <ThemeProvider>
+      <main className="flex min-h-screen flex-col items-center justify-between p-24">
+        {/* ...省略... */}
+      </main>
+    </ThemeProvider>
+  );
+}
+```
+
+### 解決策
+
+`ThemeProvider`で`Home`コンポーネント全体をラップすることで、`useContext`を呼び出すときにコンテキストの値が正しく提供されるようにします。
+
+#### OKソース
+
+```jsx
+'use client';
+import { useContext } from 'react';
+import { ThemeContext, ThemeProvider } from './contexts/ThemeContext';
+
+export default function Home() {
+  return (
+    <ThemeProvider>
+      <HomePageContent />
+    </ThemeProvider>
+  );
+}
+
+function HomePageContent() {
+  // 1. useContextでテーマ情報を取得
+  const themeContext = useContext(ThemeContext);
+
+  // 2. コンテキストが存在しない場合はnullチェック
+  if (!themeContext) {
+    return <div>テーマのコンテキストが見つかりません。</div>;
+  }
+
+  {/* ...省略... */}
+
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-between p-24">
+      {/* ...省略... */}
+    </main>
+  );
+}
+```
+
+
+
 ## Use Memo
 ### 状態の変化と再レンダリングの流れについて
 
@@ -54,7 +127,7 @@
   ```
 - **`useMemo`を使う理由**：
   - 例えば、**`count1`のボタンをクリック**して`count1`の値が増加すると、このコンポーネント全体が再レンダリングされる。
-  - しかし、`square`の計算は**`count2`が変更されたときのみ再計算する**べきである。このため、`useMemo`を使用して、`count2`が変更されない限りは、重い計算（ループ処理）を再度実行しないようにしている。
+  - しかし、`square`の計算は`count2`が変更されたときのみ再計算すべきである。このため、`useMemo`を使用して、`count2`が変更されない限りは、重い計算（ループ処理）を再度実行しないようにしている。
   - もし`useMemo`を使わない場合、`count1`が変更されるたびに**毎回999,999,999回のループを実行**することになり、パフォーマンスが非常に悪く、UIの応答性が低下する。
 
 #### 具体的な動作
