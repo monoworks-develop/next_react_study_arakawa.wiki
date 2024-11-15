@@ -69,8 +69,6 @@ function HomePageContent() {
 }
 ```
 
-
-
 ## useMemo
 ### 状態の変化と再レンダリングの流れについて
 
@@ -145,4 +143,82 @@ function HomePageContent() {
 - このコードでは、**`count1`の変更時に無駄な計算を行わない**ように`useMemo`が役立っている。`count2`の変更時にのみ計算が実行されるため、効率的に動作する。
 
 したがって、今回のコードでの`useMemo`の使い方は、**不要な再計算を避け、Reactコンポーネントのパフォーマンスを最適化する**ための適切な方法である。
+
+
+## useCallbackとは
+
+`useCallback`はReactのフックの一つで、**関数のメモ化**を行うために使用するものである。親コンポーネントが再レンダリングされると、通常は親内で定義された関数も新しく生成されるが、`useCallback`を使用することで、関数が再生成されるのを防ぐことができる。これにより、特に子コンポーネントに関数を`props`として渡している場合、子コンポーネントが無駄に再レンダリングされるのを防ぐことができる。
+
+- **使い方**: `useCallback`は関数をメモ化することで、親の再レンダリング時に**同じ関数を再利用**する。
+- **使用シナリオ**: **親コンポーネントから子コンポーネントに関数を渡す**場合に、親の再レンダリングが子に影響しないようにするために使用する。
+
+```jsx
+const incrementWithCallback = useCallback(() => {
+  setCount3((prev) => prev + 1);
+}, []); // 依存配列が空なので、同じ関数を再利用
+```
+
+## react.memoとは
+
+`React.memo`は**高階コンポーネント（Higher Order Component）**の一種で、**関数コンポーネントをメモ化**するためのものである。`React.memo`を使用することで、`props`が変更されない限り、コンポーネントが再レンダリングされるのを防ぐことができる。これにより、**パフォーマンスの最適化**が可能である。
+
+- **使い方**: `React.memo`で関数コンポーネントをラップし、**`props`が変化しない限り再レンダリングしない**ようにする。
+- **使用シナリオ**: **親コンポーネントの状態が頻繁に更新される**場合に、`props`が変わらない子コンポーネントの再レンダリングを防ぐために使用する。
+
+```jsx
+const SimpleButton = memo(({ children, argFunction }) => {
+  console.log(`${children} button is rendered`);
+  return (
+    <button onClick={argFunction}>
+      {children}
+    </button>
+  );
+});
+```
+
+### 適切な使用例
+以下は、`useCallback`と`React.memo`を組み合わせて使用することで、**親コンポーネントの状態更新による子コンポーネントの不要な再レンダリング**を防いでいる例である。
+
+- **`useCallback`**で関数をメモ化して、親の状態更新時に同じ関数が渡されるようにする。
+- **`React.memo`**で子コンポーネントをメモ化し、`props`が変化しない限り再レンダリングしないようにする。
+
+```jsx
+'use client';
+import { useState, useCallback, memo } from 'react';
+// コンポーネント内でメモ化したSimpleButtonをインポート
+import { SimpleButton } from '@/components/SimpleButton';
+
+export default function Hooks() {
+  const [count3, setCount3] = useState(0);
+  const [count4, setCount4] = useState(0);
+
+  // useCallbackでincrement関数をメモ化
+  const incrementWithCallback = useCallback(() => {
+    setCount3((prev) => prev + 1);
+  }, []); // 依存配列が空なので、同じ関数を再利用
+
+  // useCallbackを使わない例（比較のため）
+  const incrementWithoutCallback = () => {
+    setCount4((prev) => prev + 1);
+  };
+
+  return (
+    <div>
+      {/* useCallbackを使ったボタン */}
+      <MemoizedSimpleButton argFunction={incrementWithCallback}>Increment Count3 (useCallback)</MemoizedSimpleButton>
+
+      {/* useCallbackを使わないボタン */}
+      <MemoizedSimpleButton argFunction={incrementWithoutCallback}>Increment Count4 (without useCallback)</MemoizedSimpleButton>
+    </div>
+  );
+}
+
+// SimpleButtonコンポーネント
+// 省略...
+```
+
+#### **ポイント**
+- `useCallback`と`React.memo`を組み合わせることで、**親が再レンダリングされても子コンポーネントが無駄に再レンダリングされるのを防ぐ**ことができる。
+- これにより、**アプリケーションのパフォーマンスが向上**する。
+
 
