@@ -205,10 +205,10 @@ export default function Hooks() {
   return (
     <div>
       {/* useCallbackを使ったボタン */}
-      <MemoizedSimpleButton argFunction={incrementWithCallback}>Increment Count3 (useCallback)</MemoizedSimpleButton>
+      <SimpleButton argFunction={incrementWithCallback}>Increment Count3 (useCallback)</SimpleButton>
 
       {/* useCallbackを使わないボタン */}
-      <MemoizedSimpleButton argFunction={incrementWithoutCallback}>Increment Count4 (without useCallback)</MemoizedSimpleButton>
+      <SimpleButton argFunction={incrementWithoutCallback}>Increment Count4 (without useCallback)</SimpleButton>
     </div>
   );
 }
